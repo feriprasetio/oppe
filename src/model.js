@@ -86,8 +86,8 @@ export function applyBatch(state,staff,prof,edit){
 // bersama catatan izin pemiliknya. Dikunci pada identitas orang (NIP, atau nama bila NIP kosong).
 export function signerKey(s){const nip=String(s?.nip||'').replace(/\D/g,'');if(nip.length>=10)return 'nip:'+nip;const name=String(s?.name||'').trim().toLowerCase().replace(/\s+/g,' ');return name?'name:'+name:''}
 export function signatureFor(state,signer){const k=signerKey(signer),sig=k&&state?.signatures?.[k];return sig&&sig.image&&sig.consentAt?sig:null}
-// TTD dibubuhkan pada triwulan yang sudah selesai dan seluruh indikatornya terisi (bukti tidak wajib).
-export function signablePeriod(p,a,period,staff,signers){return ended(period)&&!!a&&!a.provisional&&!score(p,a).missing&&!!signers.reviewer?.name&&!!signers.committee?.name}
+// TTD dibubuhkan pada setiap triwulan yang periodenya sudah lewat (permintaan Feri: tanpa syarat kelengkapan/bukti).
+export function signablePeriod(p,a,period,staff,signers){return ended(period)&&!!signers.reviewer?.name&&!!signers.committee?.name}
 export function signedCount(state,staff,p,periods=PERIODS){let n=0;for(const q of periods){const a=state.assessments[key(staff,q)],sg=signerSet(state,staff,q);if(signablePeriod(p,a,q,staff,sg)&&signatureFor(state,sg.reviewer)&&signatureFor(state,sg.committee))n++}return n}
 // Alasan per triwulan kenapa TTD belum dibubuhkan (untuk pesan yang jelas di panel ekspor).
 export function signReport(state,staff,p,periods=PERIODS){const r={signed:0,reasons:{},missingSig:new Set()};for(const q of periods){const a=state.assessments[key(staff,q)],sg=signerSet(state,staff,q);if(!signablePeriod(p,a,q,staff,sg)){const st=status(p,a,q,staff,sg);r.reasons[st]=(r.reasons[st]||0)+1;continue}let ok=true;for(const role of ['committee','reviewer'])if(!signatureFor(state,sg[role])){ok=false;if(sg[role]?.name)r.missingSig.add(sg[role].name)}if(ok)r.signed++;else r.reasons['TTD BELUM DIUNGGAH']=(r.reasons['TTD BELUM DIUNGGAH']||0)+1}r.missingSig=[...r.missingSig];return r}

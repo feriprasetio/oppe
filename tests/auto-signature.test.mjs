@@ -15,17 +15,17 @@ const image=png();
 state.signatures[signerKey(reviewer)]={image,consentAt:'2026-11-26T00:00:00Z'};
 assert.equal(signedCount(state,staff,p),0,'satu TTD saja belum cukup');
 state.signatures[signerKey(committee)]={image,consentAt:'2026-11-26T00:00:00Z'};
-assert.equal(signedCount(state,staff,p),1,'hanya triwulan lengkap yang ditandatangani');
+assert.equal(signedCount(state,staff,p),11,'semua triwulan yang sudah lewat ditandatangani, triwulan berjalan tidak');
 assert.equal(signatureFor(state,{name:'kepala   FIKTIF',nip:'1980 0101 2005 0110 01'})?.image,image,'cocok berdasarkan NIP');
 assert.equal(signatureFor({signatures:{[signerKey(reviewer)]:{image}}},reviewer),null,'tanpa catatan izin TTD tidak dipakai');
 const doc=await window.PDFLib.PDFDocument.load(await createStaffPdf(staff,p,state,PERIODS));assert.equal(doc.getPageCount(),12);
 const count=d=>d.getPages().map(pg=>{const xo=pg.node.Resources()?.lookup(window.PDFLib.PDFName.of('XObject'));return xo?xo.keys().length:0}),imgs=count(doc);
-assert.equal(imgs[0],2,'halaman lengkap memuat TTD Ketua Komite dan Penilai');assert(imgs.slice(1).every(n=>n===0),'halaman belum lengkap tanpa TTD');
+assert(imgs.slice(0,11).every(n=>n===2),'tiap triwulan yang sudah lewat memuat TTD Ketua Komite dan Penilai');assert.equal(imgs[11],0,'triwulan yang belum selesai tanpa TTD');
 const demo=await window.PDFLib.PDFDocument.load(await createStaffPdf(staff,p,state,PERIODS,true));assert(count(demo).every(n=>n===0),'mode simulasi tidak pernah memakai TTD');
-console.log('Auto-signature: only complete, verified quarters with consented signatures are signed');
+console.log('Auto-signature: every ended quarter with consented signatures is signed');
 {const {signReport}=await import('../src/model.js');const st=structuredClone(state);for(const a of Object.values(st.assessments))delete a.evidence;
-let r=signReport(st,staff,p);assert.equal(r.signed,1,'TTD tidak menunggu referensi bukti');
-for(const a of Object.values(st.assessments))delete a.items[Object.keys(a.items)[0]];r=signReport(st,staff,p);assert.equal(r.signed,0);assert.equal(r.reasons['BELUM LENGKAP'],11,'indikator kosong tidak ditandatangani');
+let r=signReport(st,staff,p);assert.equal(r.signed,11,'TTD tidak menunggu referensi bukti');
+for(const a of Object.values(st.assessments))delete a.items[Object.keys(a.items)[0]];r=signReport(st,staff,p);assert.equal(r.signed,11,'tidak menunggu kelengkapan indikator');assert.equal(r.reasons['PERIODE BELUM SELESAI'],1);
 const s2=structuredClone(state);delete s2.signatures[signerKey(committee)];r=signReport(s2,staff,p);assert.deepEqual(r.missingSig,[committee.name]);console.log('Sign report passed')}
 {const {matchAnchor}=await import('../src/xlsx-import.js');const people=[{row:18,col:1,name:'Kepala A',nip:'1'},{row:19,col:1,name:'Staf B',nip:'2'},{row:18,col:7,name:'Kasi C',nip:'3'},{row:19,col:7,name:'Kasi C',nip:'3'},{row:20,col:7,name:'Kasi C',nip:'3'}];
 assert.equal(matchAnchor(people,19,19,5)?.name,'Staf B','gambar di baris staf');assert.equal(matchAnchor(people,18,20,8)?.name,'Kasi C','gambar di blok kepala seksi kolom H');assert.equal(matchAnchor(people,40,41,5),null,'gambar jauh dari nama diabaikan');console.log('Excel signature anchor matching passed')}

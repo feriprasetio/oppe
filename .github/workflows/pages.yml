@@ -70,6 +70,11 @@ jobs:
           mkdir -p _site/vendor
           cp /tmp/oppe-vendor/node_modules/pdf-lib/dist/pdf-lib.min.js _site/vendor/
           cp /tmp/oppe-vendor/node_modules/jszip/dist/jszip.min.js _site/vendor/
+          # Cache-busting: tiap deploy memakai URL modul baru agar browser tidak memakai kode lama.
+          V="${GITHUB_SHA:0:8}"
+          sed -i -E "s#(src=\"(src|vendor)/[^\"?]+\.js)\"#\1?v=$V\"#g" _site/index.html
+          sed -i -E "s#(href=\"src/[^\"?]+\.css)\"#\1?v=$V\"#g" _site/index.html
+          for f in _site/src/*.js; do sed -i -E "s#(from ['\"]\./[^'\"?]+\.js)(['\"])#\1?v=$V\2#g" "$f"; done
           if [ -d assets ]; then cp -R assets _site/; fi
           if [ -d docs ]; then cp -R docs _site/; fi
           touch _site/.nojekyll
