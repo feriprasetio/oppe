@@ -58,6 +58,7 @@ jobs:
         run: |
           node tests/pdf.test.mjs
           node tests/auto-signature.test.mjs
+          node tests/signature-bulk.test.mjs
 
       - name: Assemble Pages artifact
         run: |
