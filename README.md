@@ -38,3 +38,6 @@ Saat ekspor, TTD dibubuhkan otomatis hanya pada triwulan yang statusnya lengkap 
 ### V8.1
 - TTD dibubuhkan pada setiap triwulan yang **sudah selesai dan seluruh indikatornya terisi**; referensi bukti tidak lagi wajib.
 - **Impor Excel mapping** sekarang juga membaca gambar TTD yang ditempel di sheet (dicocokkan ke nama/NIP pada baris gambar, atau blok kepala seksi di kolom H), lalu membersihkan latarnya otomatis (putih, abu, kekuningan, foto) dan memasangnya sebagai TTD otomatis setelah konfirmasi izin.
+
+### V8.2 impor TTD massal
+Di panel **Mapping penandatangan** ada tombol **Impor TTD massal (ZIP / PNG)**. Nama file = nama penanda tangan (gelar/sebutan seperti dr., Ns., S.Kep boleh berbeda), mis. `Martini.png`. Pencocokan harus persis; nama sebagian, dobel, atau ganda dilewati dan dilaporkan. PNG transparan dipertahankan (hanya dipotong & dikecilkan), gambar berlatar dibersihkan otomatis. TTD tetap hanya tersimpan di browser/backup privat, tidak pernah di repo.
