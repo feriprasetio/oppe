@@ -14,7 +14,7 @@ const config=validateConfig(JSON.parse(fs.readFileSync(process.env.OPPE_CONFIG,'
 fs.mkdirSync(store,{recursive:true,mode:0o700});if((fs.statSync(store).mode&0o077)!==0)throw Error('Direktori data harus privat (chmod 700)');
 const assetVault=process.env.OPPE_ASSET_KEY?createAssetVault(path.join(store,'signature-assets'),process.env.OPPE_ASSET_KEY):null;
 globalThis.window={PDFLib};const sessions=new Map(),attempts=new Map(),locks=new Set(),ID=/^[0-9a-f-]{36}$/;
-const publicUser=u=>({id:u.id,name:u.name,role:u.role,permissions:u.permissions});
+const publicUser=u=>({id:u.id,name:u.name,role:u.role,permissions:u.permissions,signatureFilename:u.signatureFilename||''});
 const file=(id,ext)=>{if(!ID.test(id))throw Error('ID dokumen tidak valid');return path.join(store,id+ext)};
 const read=id=>JSON.parse(fs.readFileSync(file(id,'.json'),'utf8'));
 function write(id,doc){const temp=file(id,'.tmp');fs.writeFileSync(temp,JSON.stringify(doc),{mode:0o600});fs.renameSync(temp,file(id,'.json'))}
@@ -44,7 +44,7 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  try{
  const u=new URL(req.url,origin),p=u.pathname;
- if(req.method==='GET'&&['/','/portal.js','/portal.css'].includes(p)){const name=p==='/'?'portal.html':p.slice(1);res.setHeader('Content-Type',name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8');res.end(fs.readFileSync(path.join(root,name)));return}
+ if(req.method==='GET'&&['/','/portal.js','/portal.css','/signature-zip.js','/jszip.min.js'].includes(p)){const name=p==='/'?'portal.html':p.slice(1);res.setHeader('Content-Type',name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8');res.end(fs.readFileSync(name==='jszip.min.js'?path.join(root,'node_modules/jszip/dist/jszip.min.js'):path.join(root,name)));return}
  if(req.method!=='GET'&&req.headers.origin!==origin)return reply(res,403,{error:'Origin tidak diizinkan'});
  if(req.method==='POST'&&p==='/api/login'){
   const x=await body(req,4096),id=String(x.id||'').slice(0,80),pw=String(x.password||'').slice(0,256),ip=req.socket.remoteAddress||'local',k=ip+'|'+id,old=attempts.get(k);
