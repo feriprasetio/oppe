@@ -41,3 +41,6 @@ Saat ekspor, TTD dibubuhkan otomatis hanya pada triwulan yang statusnya lengkap 
 
 ### V8.2 impor TTD massal
 Di panel **Mapping penandatangan** ada tombol **Impor TTD massal (ZIP / PNG)**. Nama file = nama penanda tangan (gelar/sebutan seperti dr., Ns., S.Kep boleh berbeda), mis. `Martini.png`. Pencocokan harus persis; nama sebagian, dobel, atau ganda dilewati dan dilaporkan. PNG transparan dipertahankan (hanya dipotong & dikecilkan), gambar berlatar dibersihkan otomatis. TTD tetap hanya tersimpan di browser/backup privat, tidak pernah di repo.
+
+### V8.3 TTD selalu dibubuhkan
+Atas permintaan Feri, TTD otomatis dibubuhkan pada **setiap triwulan yang periodenya sudah lewat**, tanpa syarat kelengkapan indikator atau referensi bukti. Triwulan yang sedang berjalan tetap tanpa TTD. Build Pages menambahkan `?v=<commit>` pada skrip/modul agar browser selalu memakai kode terbaru.
